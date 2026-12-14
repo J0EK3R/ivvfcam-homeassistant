@@ -1,0 +1,611 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "iVVFCam-Kamera",
+        "description": "Die Kamera wird nur im lokalen Netz angesprochen. Schalte den Schlafmodus in der App aus, sonst antwortet sie nicht.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "password": "Kamera-Passwort"
+        },
+        "data_description": {
+          "host": "Leer lassen, um das Netz zu durchsuchen.",
+          "password": "Leer lassen, um das Werkspasswort 8888 und das leere Passwort zu probieren. Höchstens 15 Zeichen."
+        }
+      },
+      "pick": {
+        "title": "Kamera auswählen",
+        "data": {
+          "uid": "Kamera"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Kamera-Passwort",
+        "description": "Die Kamera unter {host} hat das gespeicherte Passwort abgelehnt.",
+        "data": {
+          "password": "Kamera-Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Kamera antwortet nicht. Prüfe die Adresse und ob der Schlafmodus aus ist.",
+      "invalid_auth": "Die Kamera hat das Passwort abgelehnt.",
+      "sessions_full": "Alle 8 Sitzungsplätze der Kamera sind belegt. Versuche es in einer Minute erneut.",
+      "password_too_long": "Das Passwort darf höchstens 15 Zeichen haben.",
+      "no_cameras": "Bei der Netzwerksuche hat keine (neue) Kamera geantwortet. Gib die IP-Adresse ein.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Diese Kamera ist bereits eingerichtet.",
+      "reauth_successful": "Das Passwort wurde aktualisiert.",
+      "wrong_camera": "Unter dieser Adresse hat eine andere Kamera geantwortet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "iVVFCam-Optionen",
+        "description": "Was möchten Sie ändern?",
+        "menu_options": {
+          "settings": "Stream und Sitzung",
+          "firmware": "Firmware",
+          "password": "Kamera-Passwort ändern"
+        }
+      },
+      "settings": {
+        "title": "iVVFCam-Optionen",
+        "data": {
+          "builtin_stream": "Integrierter Stream für Home Assistant",
+          "stream_source": "Stream-Quelle (RTSP-URL)",
+          "idle_timeout": "Leerlauf-Timeout der Sitzung",
+          "external_enabled": "Stream für ein externes go2rtc",
+          "external_listen": "Lauschadresse",
+          "external_port": "Port",
+          "external_allowed": "Erlaubte Client-Adressen",
+          "external_auth": "Anmeldung",
+          "external_username": "Benutzername",
+          "external_password": "Neues Passwort",
+          "external_secret_path": "Geheimer Pfad",
+          "external_regenerate": "Neues Passwort und neuen Pfad erzeugen",
+          "recording_cache_mb": "Größe des Aufnahme-Caches",
+          "recordings_interval": "Intervall der Aufnahmenliste",
+          "playback_mode": "Wiedergabemodus"
+        },
+        "data_description": {
+          "builtin_stream": "Stellt die Kamera dem go2rtc von Home Assistant bereit (WebRTC mit Ton, benötigt ffmpeg). Eine unten konfigurierte Stream-Quelle hat Vorrang.",
+          "stream_source": "Optional der H.264-Stream der go2rtc-Bridge, z. B. rtsp://127.0.0.1:8554/cam1_h264. Ersetzt den integrierten Stream.",
+          "idle_timeout": "Die Kamerasitzung wird nach so vielen Sekunden ohne Zuschauer geschlossen.",
+          "external_enabled": "Öffnet einen RTSP-Listener mit eigenem Port für diese Kamera. Er teilt die Kamerasitzung mit Home Assistant, die Kamera hat also weiterhin nur eine Verbindung.",
+          "external_listen": "0.0.0.0 (Standard) = alle Netzwerkkarten, damit ein go2rtc-App-Container den Stream erreicht. Der Stream ist dadurch im lokalen Netz erreichbar, bleibt aber durch Login und geheimen Pfad geschützt, und nur die erlaubten Client-Adressen dürfen sich verbinden. 127.0.0.1 = nur derselbe Host (go2rtc-App mit Host-Netzwerk) oder die Adresse einer Netzwerkkarte.",
+          "external_port": "Fester TCP-Port; jede Kamera braucht einen eigenen Port (und eine Firewall-Regel, wenn go2rtc auf einem anderen Rechner läuft).",
+          "external_allowed": "IP-Adressen oder Netze (CIDR), die sich verbinden dürfen, getrennt durch Komma oder Leerzeichen. Alle anderen werden sofort getrennt. Der Standard erlaubt diesen Host (127.0.0.1) und das Netz der Home-Assistant-Add-ons (172.30.32.0/23), damit das go2rtc-Add-on zugreifen kann. Läuft go2rtc auf einem anderen Host oder im LAN, ergänze dessen IP-Adresse oder Netz; die Liste lässt sich jederzeit einschränken.",
+          "external_auth": "Digest oder Basic mit Benutzer und Passwort. Ohne Anmeldung geht es nur bei einem Loopback-Listener oder Netzen ab /24 und enger.",
+          "external_username": "1-32 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich.",
+          "external_password": "Leer lassen, um das erzeugte Passwort zu behalten. Eigene Passwörter brauchen mindestens 12 Zeichen.",
+          "external_secret_path": "Hängt ein zufälliges Token an den Pfad. Ohne ist der Pfad /live.",
+          "external_regenerate": "Ersetzt Passwort und Pfad-Token; die Quellzeile in go2rtc muss dann angepasst werden.",
+          "recording_cache_mb": "Speicherplatz für von der SD-Karte heruntergeladene Aufnahmen (Medienbrowser). Ist er voll, werden die am längsten nicht genutzten Aufnahmen gelöscht.",
+          "recordings_interval": "Wie oft die Aufnahmenliste von der Kamera gelesen wird (1 bis 120 Minuten). Das Öffnen des Medienbrowsers aktualisiert außerdem eine Liste, die älter als 30 Sekunden ist.",
+          "playback_mode": "Stream: Die Kamera spielt die Aufnahme ab, sie startet innerhalb von Sekunden (nicht spulbar). Download: Die ganze Aufnahme wird zuerst geladen (langsam), danach kann gespult werden."
+        },
+        "description": "Streams dieser Kamera. Der externe Stream für ein go2rtc außerhalb von Home Assistant ist standardmäßig aus. Achtung: RTSP ist nicht verschlüsselt; nur in einem vertrauenswürdigen Netz verwenden. Aktuelle Quellzeile (geheim halten): {line}"
+      },
+      "go2rtc_line": {
+        "title": "Quelle für go2rtc",
+        "description": "Trage diese Zeile als Quelle in go2rtc ein. Sie enthält die Anmeldedaten, gib sie nicht weiter. Für Browser und Home Assistant: ffmpeg: vor die Zeile setzen und #video=h264#audio=opus anhängen.\n\n{line}"
+      },
+      "password": {
+        "title": "Kamera-Passwort ändern",
+        "description": "Das neue Passwort wird an die Kamera gesendet, hier gespeichert und mit einer neuen Anmeldung geprüft. Der laufende Stream wird nicht unterbrochen. Andere Programme (go2rtc mit direkter Kamera-URL, Hersteller-App, Bridge) müssen danach das neue Passwort verwenden.",
+        "data": {
+          "new_password": "Neues Passwort",
+          "new_password_repeat": "Neues Passwort wiederholen"
+        },
+        "data_description": {
+          "new_password": "1 bis 15 druckbare ASCII-Zeichen (keine Umlaute, kein Leerzeichen am Anfang oder Ende)."
+        }
+      },
+      "firmware": {
+        "title": "Firmware",
+        "description": "Installiert: {installed}. Neueste offizielle: {latest}. Modell: {model}. Gespeichertes offizielles Image: {saved}. Das Flashen ist auf echter Hardware nicht validiert, kann die Kamera unbrauchbar machen und geschieht auf eigenes Risiko.",
+        "menu_options": {
+          "firmware_flash": "Firmware flashen",
+          "firmware_download": "Offizielle Firmware herunterladen",
+          "firmware_file": "Lokales Image (Upload oder Pfad)"
+        }
+      },
+      "firmware_file": {
+        "title": "Lokales Firmware-Image",
+        "description": "Lade ein Firmware-Image für die Quelle \"Lokale Image-Datei\" des Flash-Schritts hoch; es wird geprüft und im Home-Assistant-Konfigurationsverzeichnis gespeichert. Alternativ gib den Pfad eines Images auf diesem Home-Assistant-Host an (nur Pfade in den erlaubten Verzeichnissen von Home Assistant werden akzeptiert). Sind beide angegeben, gilt der Upload.",
+        "data": {
+          "firmware_upload": "Image hochladen",
+          "firmware_file": "Pfad der Image-Datei (Alternative)"
+        },
+        "data_description": {
+          "firmware_upload": "Image-Datei auswählen. Ersetzt das gespeicherte Image.",
+          "firmware_file": "Wird nur ohne Upload verwendet, z. B. /config/ivvfcam/custom.bin. Leer lassen zum Löschen."
+        }
+      },
+      "firmware_download": {
+        "title": "Offizielle Firmware herunterladen",
+        "description": "Lädt das neueste offizielle Image jetzt vom Update-Dienst des Herstellers und behält es auf diesem Host (auch wenn diese Version schon gespeichert ist). Es wird nichts geflasht."
+      },
+      "firmware_flash": {
+        "title": "Firmware flashen",
+        "description": "WARNUNG: Das Flashen ist auf echter Hardware nicht validiert und kann die Kamera unbrauchbar machen (Wiederherstellung nur über die UART-Schnittstelle). Du tust das auf eigenes Risiko. Die Kamera lädt das Image über das lokale Netz von Home Assistant und startet selbst neu; das Flashen läuft im Hintergrund, der Fortschritt steht im Home-Assistant-Log.",
+        "data": {
+          "source": "Quelle",
+          "confirm": "Ich habe das Risiko verstanden, jetzt flashen"
+        },
+        "data_description": {
+          "source": "Neuestes offizielles Image, das gespeicherte Original-Image (Restore) oder dein lokales Image (unter \"Lokales Image\" einstellen).",
+          "confirm": "Ohne dieses Häkchen wird nichts gesendet. Jedes Flashen braucht eine eigene Bestätigung."
+        }
+      }
+    },
+    "error": {
+      "invalid_listen": "Gib eine IP-Adresse ein (keinen Hostnamen), z. B. 127.0.0.1 oder 0.0.0.0.",
+      "invalid_port": "Der Port muss zwischen 1024 und 65535 liegen.",
+      "port_in_use": "Eine andere Kamera verwendet diesen Port schon.",
+      "invalid_network": "Gib IP-Adressen oder Netze wie 192.0.2.10 oder 192.0.2.0/24 ein (nicht /0).",
+      "open_without_auth": "Ohne Anmeldung sind nur ein Loopback-Listener oder Netze ab /24 (IPv6 /64) und enger erlaubt.",
+      "invalid_username": "Verwende 1-32 Buchstaben, Ziffern, Punkte, Bindestriche oder Unterstriche.",
+      "password_too_short": "Das Passwort braucht mindestens 12 Zeichen.",
+      "invalid_auth_mode": "Wähle Digest, Basic oder Keine.",
+      "password_empty": "Das Passwort darf nicht leer sein.",
+      "password_too_long": "Das Passwort darf höchstens 15 Zeichen haben.",
+      "password_not_ascii": "Erlaubt sind nur druckbare ASCII-Zeichen, ohne Leerzeichen am Anfang oder Ende.",
+      "password_mismatch": "Die beiden Eingaben stimmen nicht überein.",
+      "password_unchanged": "Das neue Passwort ist identisch mit dem aktuellen.",
+      "cannot_connect": "Die Kamera antwortet nicht. Das Passwort wurde nicht geändert.",
+      "sessions_full": "Alle 8 Sitzungsplätze der Kamera sind belegt. Bitte in einer Minute erneut versuchen.",
+      "invalid_auth": "Die Kamera hat das gespeicherte Passwort abgelehnt.",
+      "unknown": "Unerwarteter Fehler.",
+      "firmware_path_not_allowed": "Dieser Pfad liegt nicht in den erlaubten Verzeichnissen von Home Assistant.",
+      "firmware_upload_invalid": "Das ist kein gültiges Firmware-Image (die Prüfsummen der Kamera passen nicht). Es wurde nichts gespeichert.",
+      "firmware_upload_missing": "Die hochgeladene Datei ist nicht mehr verfügbar. Bitte erneut hochladen.",
+      "firmware_download_failed": "Der Download ist fehlgeschlagen: {error}",
+      "firmware_confirm_required": "Setze das Häkchen zur Bestätigung. Es wurde nichts geflasht.",
+      "firmware_no_restore": "Es gibt noch kein gespeichertes Original-Image. Lade zuerst die offizielle Firmware herunter oder flashe sie einmal.",
+      "firmware_no_file": "Es ist kein nutzbares lokales Image eingestellt. Wähle zuerst \"Lokales Image (Upload oder Pfad)\".",
+      "firmware_busy": "Es läuft bereits ein Firmware-Flash."
+    },
+    "abort": {
+      "entry_not_loaded": "Die Kamera ist nicht geladen. Das Passwort kann nur bei einer verbundenen Kamera geändert werden.",
+      "password_changed": "Das Passwort wurde geändert und mit einer neuen Anmeldung bestätigt.",
+      "password_not_applied": "Die Kamera hat das alte Passwort behalten. Es wurde nichts geändert.",
+      "password_unverified": "Das neue Passwort wurde gesendet, die Kamera konnte es aber nicht bestätigen. Prüfen Sie das Passwort in der Aufforderung zur erneuten Anmeldung.",
+      "firmware_downloaded": "Die offizielle Firmware wurde heruntergeladen und gespeichert.",
+      "firmware_flash_started": "Das Flashen wurde gestartet. Die Kamera lädt das Image und startet selbst neu; Fortschritt und Ergebnis stehen im Home-Assistant-Log."
+    }
+  },
+  "entity": {
+    "button": {
+      "sync_time": {
+        "name": "Uhrzeit stellen"
+      },
+      "flip_vertical": {
+        "name": "Vertikal spiegeln"
+      },
+      "mirror_horizontal": {
+        "name": "Horizontal spiegeln"
+      },
+      "format_sd_card": {
+        "name": "SD-Karte formatieren"
+      },
+      "refresh_recordings": {
+        "name": "Aufnahmen aktualisieren"
+      },
+      "reboot": {
+        "name": "Kamera neu starten"
+      }
+    },
+    "sensor": {
+      "session": {
+        "name": "Sitzung",
+        "state": {
+          "idle": "Inaktiv",
+          "connected": "Verbunden",
+          "streaming": "Streamt"
+        }
+      },
+      "ip_address": {
+        "name": "IP-Adresse"
+      },
+      "session_port": {
+        "name": "Sitzungsport"
+      },
+      "video_frames": {
+        "name": "Videobilder"
+      },
+      "battery": {
+        "name": "Akku"
+      },
+      "battery_voltage": {
+        "name": "Akkuspannung"
+      },
+      "wifi_signal": {
+        "name": "WLAN-Signal"
+      },
+      "firmware_installed": {
+        "name": "Firmware-Version"
+      },
+      "firmware_latest": {
+        "name": "Neueste offizielle Firmware-Version"
+      },
+      "firmware_model": {
+        "name": "Firmware-Modell"
+      },
+      "firmware_variant": {
+        "name": "Firmware-Variante"
+      },
+      "firmware_saved": {
+        "name": "Gespeichertes Firmware-Abbild"
+      },
+      "sd_total": {
+        "name": "SD-Karte Kapazität"
+      },
+      "sd_free": {
+        "name": "SD-Karte freier Speicher"
+      },
+      "sd_used_percent": {
+        "name": "SD-Karte belegt"
+      },
+      "sd_resolution": {
+        "name": "Aufnahmeauflösung"
+      },
+      "recordings": {
+        "name": "Aufnahmen"
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "Lädt"
+      },
+      "sleep_mode": {
+        "name": "Schlafmodus"
+      },
+      "custom_firmware": {
+        "name": "Eigene Firmware"
+      },
+      "sd_card_present": {
+        "name": "SD-Karte"
+      },
+      "recording": {
+        "name": "Aufnahme"
+      }
+    },
+    "switch": {
+      "night_vision": {
+        "name": "Nachtsicht"
+      },
+      "status_led": {
+        "name": "Status-LED"
+      },
+      "record_audio": {
+        "name": "Ton aufnehmen",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      },
+      "record_loop": {
+        "name": "Älteste Aufnahmen überschreiben",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      },
+      "sd_format_armed": {
+        "name": "SD-Karte formatieren erlauben"
+      },
+      "ir_schedule": {
+        "name": "Nachtsicht-Zeitplan",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "brightness": {
+        "name": "Helligkeit"
+      },
+      "contrast": {
+        "name": "Kontrast"
+      },
+      "record_clip_minutes": {
+        "name": "Länge der Aufnahmeclips",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      }
+    },
+    "select": {
+      "record_mode": {
+        "name": "Aufnahmemodus",
+        "state": {
+          "off": "Aus",
+          "event": "Bei Bewegung",
+          "schedule": "Nach Zeitplan"
+        },
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          },
+          "help": {
+            "name": "Bedeutung",
+            "state": {
+              "off": "Nimmt nicht auf.",
+              "event": "Nimmt auf, wenn die Kamera Bewegung oder einen Alarm erkennt.",
+              "schedule": "Nimmt nur im eingestellten Aufnahme-Zeitplan-Fenster auf (siehe Aufnahme-Zeitplan Start und Ende); ein ganztägiges Fenster bedeutet Daueraufnahme."
+            }
+          }
+        }
+      }
+    },
+    "time": {
+      "ir_schedule_start": {
+        "name": "Nachtsicht-Zeitplan Start",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      },
+      "ir_schedule_end": {
+        "name": "Nachtsicht-Zeitplan Ende",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      },
+      "record_schedule_start": {
+        "name": "Aufnahme-Zeitplan Start",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      },
+      "record_schedule_end": {
+        "name": "Aufnahme-Zeitplan Ende",
+        "state_attributes": {
+          "verification": {
+            "name": "Verifizierung",
+            "state": {
+              "unverified": "Aus statischer Analyse abgeleitet, nicht auf Hardware verifiziert."
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": {
+      "message": "Der Kamera-Eintrag ist nicht geladen."
+    },
+    "invalid_payload": {
+      "message": "Die Nutzdaten müssen Hex-Bytes sein, z. B. \"01 00 00 00\"."
+    },
+    "blocked_command": {
+      "message": "Dieser Befehl versetzt die Kamera in den Schlafmodus. Sie wäre dann im Netz nicht mehr erreichbar, deshalb ist er gesperrt."
+    },
+    "setting_failed": {
+      "message": "Die Kameraeinstellung konnte nicht geändert werden: {error}"
+    },
+    "setting_not_acknowledged": {
+      "message": "Die Kamera hat den Befehl nicht bestätigt. Ihr Zustand ist unbekannt."
+    },
+    "setting_not_confirmed": {
+      "message": "Die Kamera hat den Befehl bestätigt, aber den neuen Zustand nicht gemeldet."
+    },
+    "credential_command": {
+      "message": "Passwörter lassen sich nur in den Optionen der Integration ändern, nicht mit diesem Dienst."
+    },
+    "firmware_not_armed": {
+      "message": "Das Flashen wurde nicht bestätigt. Nutze Konfigurieren, dann Firmware, dann Firmware flashen und setze die Bestätigung. Das Flashen ist auf echter Hardware nicht validiert, kann die Kamera unbrauchbar machen und geschieht auf eigenes Risiko."
+    },
+    "firmware_busy": {
+      "message": "Es läuft bereits ein Firmware-Flash."
+    },
+    "firmware_no_restore": {
+      "message": "Es gibt noch kein gesichertes Original-Image. Installieren Sie einmal ein offizielles Update; das heruntergeladene Image wird als Wiederherstellungs-Image behalten."
+    },
+    "firmware_no_file": {
+      "message": "Es ist kein lesbares lokales Firmware-Image konfiguriert. Setzen Sie den Pfad in den Optionen (Firmware: lokales Image)."
+    },
+    "firmware_path_not_allowed": {
+      "message": "Der Firmware-Pfad {path} liegt nicht in den erlaubten Verzeichnissen von Home Assistant."
+    },
+    "firmware_no_route": {
+      "message": "Es wurde keine lokale Netzwerkadresse zur Kamera gefunden."
+    },
+    "firmware_not_fetched": {
+      "message": "Diese Kamera-Firmware unterstützt kein Firmware-Update über das Netzwerk: Sie bestätigt den Befehl, lädt das Image aber nicht herunter. Bitte die SD-Karten-Methode verwenden."
+    },
+    "firmware_flash_done": {
+      "message": "Die Kamera hat das Firmware-Image geladen und startet selbst neu. Die neue Version erscheint nach dem Neustart."
+    },
+    "firmware_failed": {
+      "message": "Firmware-Vorgang fehlgeschlagen: {error}"
+    },
+    "flash_command": {
+      "message": "Der Firmware-Flash-Befehl kann hier nicht gesendet werden. Nutzen Sie die Firmware-Entitäten der Kamera."
+    },
+    "sd_format_not_armed": {
+      "message": "Formatieren ist nicht erlaubt. Schalte zuerst \"SD-Karte formatieren erlauben\" ein; der Schalter schaltet sich nach 60 Sekunden und nach jedem Formatierversuch selbst wieder aus. Formatieren LÖSCHT alle Aufnahmen."
+    },
+    "sd_format_busy": {
+      "message": "Es läuft bereits eine Formatierung."
+    },
+    "sd_no_card": {
+      "message": "In der Kamera steckt keine SD-Karte (oder sie meldet keine nutzbare Kapazität)."
+    },
+    "sd_format_not_verified": {
+      "message": "Der Formatierbefehl wurde gesendet, aber die Karte hat nicht rechtzeitig den gesamten Speicher als frei gemeldet. Prüfe den Zustand der Karte."
+    },
+    "sd_list_failed": {
+      "message": "Die Kamera hat die Liste der Aufnahmen nicht geliefert."
+    },
+    "guarded_command": {
+      "message": "Dieser Befehl ändert die SD-Karte oder den Nachtsicht-Zeitplan. Verwende stattdessen die dafür vorgesehenen Entitäten und Dienste."
+    },
+    "ir_times_equal": {
+      "message": "Start- und Endzeit sind nach dem Runden auf 15 Minuten gleich."
+    },
+    "sd_busy": {
+      "message": "Es läuft eine Formatierung, die Aufnahme kann jetzt nicht heruntergeladen werden."
+    },
+    "sd_download_busy": {
+      "message": "Es wird gerade eine andere Aufnahme heruntergeladen. Warte, bis sie fertig ist, und versuche es dann erneut."
+    },
+    "sd_playback_unavailable": {
+      "message": "Diese Kamera liefert keinen Wiedergabe-Stream. Stelle den Wiedergabemodus in den Optionen auf Download, um Aufnahmen über einen Download abzuspielen."
+    },
+    "sd_playback_failed": {
+      "message": "Die Aufnahme konnte nicht abgespielt werden: {error}"
+    },
+    "sd_playback_ffmpeg_missing": {
+      "message": "Zum Abspielen einer Aufnahme wird ffmpeg benötigt; es wurde auf diesem Host nicht gefunden."
+    },
+    "sd_sessions_full": {
+      "message": "Alle Sitzungsplätze der Kamera sind belegt. Beende die App und versuche es erneut."
+    },
+    "sd_playback_timeout": {
+      "message": "Die Aufnahme wird noch vorbereitet (Download von der Karte und Umwandlung). Versuche es in einigen Minuten erneut."
+    },
+    "sd_recording_unknown": {
+      "message": "Diese Aufnahme ist nicht auf der Karte (oder die Liste ist veraltet). Aktualisiere die Aufnahmen und versuche es erneut."
+    },
+    "sd_download_no_data": {
+      "message": "Die Kamera liefert die Aufnahme nicht. Versuche es später erneut."
+    },
+    "sd_download_incomplete": {
+      "message": "Der Download wurde abgebrochen, bevor die ganze Aufnahme angekommen war. Es wurde nichts gespeichert."
+    },
+    "sd_download_invalid": {
+      "message": "Die heruntergeladene Datei ist nicht die erwartete Aufnahme (falsche Größe oder kein AVI). Es wurde nichts gespeichert."
+    },
+    "sd_cache_full": {
+      "message": "Die Aufnahme ist größer als der Aufnahme-Cache. Erhöhe die Cache-Größe in den Optionen."
+    },
+    "sd_download_too_large": {
+      "message": "Die Aufnahme endete nicht innerhalb der Größengrenze (200 MB). Es wurde nichts gespeichert."
+    }
+  },
+  "issues": {
+    "sleep_mode_enabled": {
+      "title": "Schlafmodus ist bei {name} aktiv",
+      "description": "Bei der Kamera {name} ist der Schlafmodus eingeschaltet. Nach der Ruhezeit schläft sie ein, antwortet dann nicht mehr und streamt nicht mehr im lokalen Netz und lässt sich von Home Assistant nicht aufwecken. Schalte den Schlafmodus in der Kamera-App aus. Diese Integration ändert den Schlafmodus nicht selbst; der Hinweis verschwindet, sobald die Kamera den Schlafmodus als aus meldet."
+    },
+    "external_bind_failed": {
+      "title": "Externer Stream von {name} kann nicht starten",
+      "description": "Der externe go2rtc-Stream von {name} konnte nicht auf {address}:{port} lauschen ({error}). Vielleicht belegt ein anderes Programm oder eine andere Kamera den Port, oder die Adresse gehört nicht zu diesem Rechner. Ändere die Optionen der Kamera; der integrierte Stream ist nicht betroffen."
+    }
+  },
+  "services": {
+    "send_raw_command": {
+      "name": "Rohbefehl senden",
+      "description": "Sendet einen Steuerdatensatz (Klasse, Unterbefehl, Nutzdaten) an die Kamera und gibt alle Steuerdatensätze zurück, die sie zurückschickt. Zum Entschlüsseln der App-Befehle; unbekannte Befehle können Kameraeinstellungen ändern.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kamera",
+          "description": "Die Kamera, an die der Befehl geht."
+        },
+        "command_class": {
+          "name": "Klasse",
+          "description": "Befehlsklasse (u32 an Offset 0x0c des Datensatzes)."
+        },
+        "sub_command": {
+          "name": "Unterbefehl",
+          "description": "Unterbefehl (u32 an Offset 0x10 des Datensatzes)."
+        },
+        "payload": {
+          "name": "Nutzdaten",
+          "description": "Nutzdaten als Hex-Bytes."
+        },
+        "wait": {
+          "name": "Wartezeit",
+          "description": "Wie lange Antworten der Kamera gesammelt werden."
+        }
+      }
+    },
+    "list_recordings": {
+      "name": "Aufnahmen auflisten",
+      "description": "Liest die Liste der Aufnahmen auf der SD-Karte und gibt alle zurück (der Sensor \"Aufnahmen\" zeigt nur die neuesten 20). Die Zeiten sind die Ortszeit der Kamera ohne Zeitzone.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kamera",
+          "description": "Die Kamera, deren Aufnahmen gelesen werden."
+        }
+      }
+    },
+    "download_recording": {
+      "name": "Aufnahme herunterladen",
+      "description": "Lädt eine Aufnahme von der SD-Karte in den Cache (nur lesend) und gibt Pfad und URL zurück. Die Datei ist Motion-JPEG in einem AVI-Container; ob ein Player sie abspielen kann, hängt vom Player ab.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kamera",
+          "description": "Die Kamera, von der heruntergeladen wird."
+        },
+        "name": {
+          "name": "Aufnahmename",
+          "description": "Der Dateiname aus der Aufnahmeliste, zum Beispiel 2024-01-01_12-00-00.avi."
+        }
+      }
+    }
+  },
+  "selector": {
+    "external_auth": {
+      "options": {
+        "digest": "Digest (empfohlen)",
+        "basic": "Basic",
+        "none": "Keine"
+      }
+    },
+    "playback_mode": {
+      "options": {
+        "stream": "Stream (startet sofort)",
+        "download": "Erst herunterladen (langsam)"
+      }
+    },
+    "firmware_source": {
+      "options": {
+        "official": "Neueste offizielle Firmware",
+        "restore": "Gespeichertes Original-Image (Restore)",
+        "file": "Lokale Image-Datei"
+      }
+    }
+  }
+}

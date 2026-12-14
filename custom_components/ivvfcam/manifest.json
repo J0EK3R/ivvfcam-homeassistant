@@ -1,0 +1,15 @@
+{
+  "domain": "ivvfcam",
+  "name": "iVVFCam",
+  "after_dependencies": ["go2rtc", "ffmpeg"],
+  "codeowners": ["@J0EK3R"],
+  "config_flow": true,
+  "dependencies": ["file_upload", "http", "media_source"],
+  "documentation": "https://github.com/J0EK3R/ivvfcam-homeassistant",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/J0EK3R/ivvfcam-homeassistant/issues",
+  "loggers": ["custom_components.ivvfcam"],
+  "requirements": [],
+  "version": "0.23.0"
+}
